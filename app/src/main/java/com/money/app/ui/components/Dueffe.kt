@@ -136,20 +136,68 @@ internal fun RoundIconButtonDueffe(icon: ImageVector, onClick: () -> Unit, modif
     }
 }
 
-/** Aurora: three gold and amber nebulae drifting slowly (32s loop) on the near-black page. */
+/** Page title with the hand-drawn underline in Primary Strong, traced on entry, as in Kanso and Dueffe Home. */
+@Composable
+internal fun DueffeTitle(title: String, modifier: Modifier) {
+    val draw = androidx.compose.runtime.remember(title) { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(title) { draw.animateTo(1f, androidx.compose.animation.core.tween(720, delayMillis = 260, easing = DueffeReveal)) }
+    Box(modifier) {
+        Text(
+            title, style = Ui.type.title, color = Ui.colors.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = 6.dp).drawBehind {
+                val y = size.height + 3.dp.toPx()
+                val end = size.width * 0.62f
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0f, y)
+                    quadraticTo(end * 0.5f, y + 4.dp.toPx(), end, y - 2.dp.toPx())
+                }
+                val measure = androidx.compose.ui.graphics.PathMeasure().apply { setPath(path, false) }
+                val part = androidx.compose.ui.graphics.Path()
+                measure.getSegment(0f, measure.length * draw.value, part, true)
+                drawPath(part, DueffePrimaryStrong, style = androidx.compose.ui.graphics.drawscope.Stroke(2.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            },
+        )
+    }
+}
+
+/**
+ * Aurora of the Dueffe design system (Dueffe Home, Kanso): three gold and amber nebulae drifting in 32s and
+ * 34 grains of ivory dust rising and twinkling, on the near-black page.
+ */
 @Composable
 fun Modifier.aurora(): Modifier {
     val time = LocalBlobTime.current
-    val gold = Ui.colors.accent
     return drawBehind {
-        val t = time.value * (2f * Math.PI.toFloat() / 32f)
-        val nebulae = listOf(
-            Triple(Offset(size.width * (0.15f + 0.08f * sin(t)), size.height * (0.10f + 0.04f * cos(t))), gold.copy(alpha = 0.18f), size.width * 0.75f),
-            Triple(Offset(size.width * (0.90f + 0.06f * cos(t * 1.3f)), size.height * (0.32f + 0.05f * sin(t * 0.7f))), DueffePrimaryStrong.copy(alpha = 0.12f), size.width * 0.70f),
-            Triple(Offset(size.width * (0.40f + 0.10f * sin(t * 0.8f + 2f)), size.height * (0.78f + 0.04f * cos(t))), gold.copy(alpha = 0.10f), size.width * 0.85f),
-        )
-        nebulae.forEach { (center, color, radius) ->
-            drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
+        drawRect(DueffeBg)
+        val a = time.value * (2f * Math.PI.toFloat() / 32f)
+        val w = size.width
+        val h = size.height
+        nebula(Offset(w * (0.18f + 0.14f * cos(a)), h * 0.06f + 50f * sin(a * 2)), w * 0.95f, Color(0x38FFB800))
+        nebula(Offset(w * (0.95f + 0.08f * sin(a)), h * (0.38f + 0.05f * cos(a))), w * 0.75f, Color(0x24FFD84D))
+        nebula(Offset(w * (0.35f + 0.2f * sin(a + 1.3f)), h * (0.92f + 0.04f * sin(a * 3))), w * 1.05f, Color(0x1F8A5A00))
+        val phase = (a / (2f * Math.PI.toFloat())) % 1f
+        dust.forEach { d ->
+            val y = ((d[1] - phase * d[2]) % 1f + 1f) % 1f
+            val twinkle = 0.5f + 0.5f * sin(a * 6 * d[2] + d[0] * 20)
+            drawCircle(
+                DueffeSecondary.copy(alpha = 0.08f + 0.28f * twinkle * (1f - y * 0.6f)),
+                radius = d[3] * density,
+                center = Offset(w * d[0] + 14f * sin(a * 2 + d[1] * 9), h * y),
+            )
         }
     }
 }
+
+private val DueffeBg = Color(0xFF050505)
+private val DueffeSecondary = Color(0xFFFFF0AD)
+
+/** x, y, speed, radius of each grain: the same pseudo-random seeds as Dueffe Home. */
+private val dust = List(34) { i -> floatArrayOf(seed(i * 3 + 1), seed(i * 7 + 2), 0.35f + seed(i * 11 + 3), 0.6f + seed(i * 5 + 4) * 1.8f) }
+
+private fun seed(i: Int): Float {
+    val v = sin(i * 12.9898f) * 43758.547f
+    return v - kotlin.math.floor(v)
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.nebula(center: Offset, radius: Float, color: Color) =
+    drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)

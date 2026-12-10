@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.imageResource
+import com.money.app.ui.components.aurora
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.money.app.R
@@ -147,9 +148,10 @@ private fun linenTile(dark: Boolean): ImageBitmap = linenCache.getOrPut(dark) {
 fun Modifier.skin(skeuo: @Composable Modifier.() -> Modifier, classic: @Composable Modifier.() -> Modifier): Modifier =
     if (LocalSkeuo.current) skeuo() else classic()
 
-/** Page backdrop: linen in the skeuomorphic style, the plain background otherwise. */
+/** Page backdrop: linen in the skeuomorphic style, the Aurora in Dueffe, the plain background otherwise. */
 @Composable
 fun Modifier.linen(dark: Boolean): Modifier {
+    if (LocalDueffe.current) return aurora()
     if (!LocalSkeuo.current) return background(Ui.colors.bg)
     val brush = ShaderBrush(ImageShader(linenTile(dark), TileMode.Repeated, TileMode.Repeated))
     return background(brush).drawBehind {

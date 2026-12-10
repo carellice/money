@@ -46,7 +46,7 @@ export function LoginScreen({ onDone }: { onDone: (username: string) => void }) 
 
   return (
     <div style={{ position: 'relative', height: '100%', background: 'var(--bg)', overflow: 'hidden' }}>
-      <BackdropBlobs colors={['var(--accent)', 'var(--income)', argb(Palette.ROSE)]} alpha={dark ? 0.1 : 0.22} />
+      <BackdropBlobs colors={['var(--accent)', 'var(--income)', argb(Palette.ROSE)]} alpha={dark ? 0.1 : 0.22} aurora />
       <form className="col status-pad nav-pad desk-narrow" style={{ position: 'relative', height: '100%', padding: '0 24px', justifyContent: 'center' }}
         onSubmit={(e) => { e.preventDefault(); submit() }}>
         <BlobBox size={160} gradient={register ? ['var(--income)', 'var(--accent)'] : ['var(--accent)', argb(Palette.ROSE)]}

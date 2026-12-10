@@ -165,15 +165,62 @@ export function useBlobClip(seed: number, size: number, amplitude = 0.07): strin
 /** Android pixels to CSS pixels: the app draws some motions in raw pixels on a ~2.75x screen. */
 export const PX = 1 / 2.75
 
-/** Soft floating blobs used as page backdrop. */
-export function BackdropBlobs(props: { colors: string[]; alpha: number }) {
+/** Soft floating blobs used as page backdrop; [aurora]: in Dueffe, draw the Aurora here (screens above the app's own). */
+export function BackdropBlobs(props: { colors: string[]; alpha: number; aurora?: boolean }) {
   const nothing = useNothing()
   const metro = useMetro()
-  // Dueffe: three gold and amber nebulae drifting on the near-black page.
-  if (useDueffe()) return <div aria-hidden className="df-aurora" />
+  // Dueffe: the app draws one Aurora behind every screen; only the layers that cover it draw their own.
+  if (useDueffe()) return props.aurora ? <DueffeAurora /> : null
   // Nothing: a faint dot-matrix grid instead of the floating blobs.
   if (nothing) return <div aria-hidden className="dot-grid" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.9 }} />
   return metro ? null : <LivingBackdrop {...props} />
+}
+
+const seed = (i: number) => { const v = Math.sin(i * 12.9898) * 43758.547; return v - Math.floor(v) }
+const dust = Array.from({ length: 34 }, (_, i) => ({ x: seed(i * 3 + 1), y: seed(i * 7 + 2), s: 0.35 + seed(i * 11 + 3), r: 0.6 + seed(i * 5 + 4) * 1.8 }))
+
+/**
+ * Aurora of the Dueffe design system, as in Dueffe Home: three gold and amber nebulae drifting in 32s and 34 grains
+ * of ivory dust rising and twinkling, on the near-black page.
+ */
+export function DueffeAurora() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const cv = ref.current
+    const ctx = cv?.getContext('2d')
+    if (!cv || !ctx) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const blob = (x: number, y: number, r: number, color: string) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+      g.addColorStop(0, color)
+      g.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = g
+      ctx.fillRect(x - r, y - r, r * 2, r * 2)
+    }
+    const draw = (time: number) => {
+      const dpr = Math.min(devicePixelRatio || 1, 2)
+      const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr)
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
+      const a = ((time / 32) % 1) * Math.PI * 2
+      ctx.fillStyle = '#050505'
+      ctx.fillRect(0, 0, w, h)
+      blob(w * (0.18 + 0.14 * Math.cos(a)), h * 0.06 + 50 * dpr * Math.sin(a * 2), w * 0.95, 'rgba(255,184,0,0.22)')
+      blob(w * (0.95 + 0.08 * Math.sin(a)), h * (0.38 + 0.05 * Math.cos(a)), w * 0.75, 'rgba(255,216,77,0.14)')
+      blob(w * (0.35 + 0.2 * Math.sin(a + 1.3)), h * (0.92 + 0.04 * Math.sin(a * 3)), w * 1.05, 'rgba(138,90,0,0.12)')
+      const phase = a / (Math.PI * 2)
+      for (const d of dust) {
+        const y = (((d.y - phase * d.s) % 1) + 1) % 1
+        const tw = 0.5 + 0.5 * Math.sin(a * 6 * d.s + d.x * 20)
+        ctx.fillStyle = `rgba(255,240,173,${0.08 + 0.28 * tw * (1 - y * 0.6)})`
+        ctx.beginPath()
+        ctx.arc(w * d.x + 14 * dpr * Math.sin(a * 2 + d.y * 9), h * y, d.r * dpr * 1.6, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    if (reduced) { draw(0); return }
+    return onFrame(draw)
+  }, [])
+  return <canvas ref={ref} aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
 }
 
 function LivingBackdrop({ colors, alpha }: { colors: string[]; alpha: number }) {

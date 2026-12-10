@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.money.app.ui.components.dotGrid
-import com.money.app.ui.components.aurora
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -202,7 +201,8 @@ fun Modifier.blob(
 fun Modifier.backdropBlobs(colors: List<Color>, alpha: Float = 0.16f): Modifier {
     // The skeuomorphic pages already sit on linen.
     // Nothing: a faint dot-matrix grid instead of the floating blobs.
-    if (LocalDueffe.current) return aurora()
+    // Dueffe: the Aurora is already the page backdrop (linen).
+    if (LocalDueffe.current) return this
     if (LocalNothing.current) return dotGrid(Ui.colors.line, step = 18.dp)
     if (LocalSkeuo.current || LocalMetro.current) return this
     val time = LocalBlobTime.current

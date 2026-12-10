@@ -501,6 +501,7 @@ export function RoundIconButton({ icon, onClick, background = 'var(--surfaceHigh
 
 export function TopBar({ title, onBack, actions }: { title: string; onBack?: () => void; actions?: ReactNode }) {
   const metro = useMetro()
+  const dueffe = useDueffe()
   if (metro) {
     // Windows Phone page header: the app name in small capitals, then the title, big and lowercase.
     return (
@@ -520,7 +521,12 @@ export function TopBar({ title, onBack, actions }: { title: string; onBack?: () 
     <div className="row status-pad" style={{ flexShrink: 0 }}>
       <div className="row" style={{ width: '100%', padding: '10px 16px', gap: 12 }}>
         {onBack && <RoundIconButton icon="arrow_back" onClick={onBack} label="Indietro" />}
-        <span className="t-title flex1 ellipsis" style={{ color: 'var(--ink)' }}>{title}</span>
+        {dueffe
+          ? <span className="flex1" style={{ minWidth: 0 }}><span className="t-title ellipsis df-title" style={{ color: 'var(--ink)', display: 'inline-block', maxWidth: '100%' }}>
+              {title}
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden><path d="M0 5 Q50 9 100 3" pathLength={1} fill="none" stroke="#FFB800" strokeWidth={2.6} strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+            </span></span>
+          : <span className="t-title flex1 ellipsis" style={{ color: 'var(--ink)' }}>{title}</span>}
         {actions}
       </div>
     </div>

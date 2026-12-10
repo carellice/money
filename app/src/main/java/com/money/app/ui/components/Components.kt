@@ -127,7 +127,8 @@ fun Modifier.bouncyClick(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         if (pressed) pressedScale else 1f,
-        spring(dampingRatio = 0.45f, stiffness = 500f),
+        // Dueffe: the design system's release spring (damping 0.42, stiffness 380).
+        if (com.money.app.ui.theme.LocalDueffe.current) spring(dampingRatio = 0.42f, stiffness = 380f) else spring(dampingRatio = 0.45f, stiffness = 500f),
         label = "press",
     )
     val feedback = LocalHapticFeedback.current
@@ -714,7 +715,8 @@ fun TopBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (onBack != null) RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, onBack, contentDescription = "Indietro")
-        Text(
+        if (com.money.app.ui.theme.LocalDueffe.current) DueffeTitle(title, Modifier.weight(1f))
+        else Text(
             title,
             style = Ui.type.title,
             color = Ui.colors.ink,

@@ -6,7 +6,7 @@ import { BlobSpec, blobTime, onFrame } from './lib/blob.ts'
 import { navigate, openDeepLink, sheetRoutes, switchTab, topLevel, useNav, type Entry, type Route } from './lib/nav.ts'
 import { getStore, loggedUser, refresh, setMonth, setUser, updateSettings, useMetro, useNothing, useStore } from './lib/store.ts'
 import { applyTheme, Ink, setMetro, themeColors } from './lib/theme.ts'
-import { BlobLayer } from './components/Blob.tsx'
+import { BlobLayer, DueffeAurora } from './components/Blob.tsx'
 import { MessagesHost } from './components/overlays.tsx'
 import { Bouncy, Icon, toggleHideAmounts } from './components/ui.tsx'
 import { spring, tween } from './components/motion.ts'
@@ -129,6 +129,7 @@ export function App() {
 
   return (
     <div className="app">
+      {settings.dueffe && <DueffeAurora />}
       {session === 'ready' && <Navigator />}
       <div id="overlays" />
       <MessagesHost />
